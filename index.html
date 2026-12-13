@@ -1,0 +1,59 @@
+<!doctype html>
+<html lang="pl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="theme-color" content="#142d4e">
+<title>Rachunki — prywatny rejestr opłat</title>
+<link rel="stylesheet" href="css/style.css">
+</head>
+<body>
+<header><div class="head"><div class="brand"><div class="logo">₿</div><div><h1>Rachunki</h1><p>Prywatny rejestr opłat i dokumentów</p></div></div><div class="local">● Dane przechowywane lokalnie</div></div></header>
+<main>
+  <section class="summary">
+    <div class="card"><div class="metric-label">Do zapłaty</div><div class="metric red" id="sumUnpaid">0,00 zł</div><div class="sub" id="countUnpaid">0 rachunków</div></div>
+    <div class="card"><div class="metric-label">Opłacone</div><div class="metric green" id="sumPaid">0,00 zł</div><div class="sub" id="countPaid">0 rachunków</div></div>
+    <div class="card"><div class="metric-label">Po terminie</div><div class="metric blue" id="countLate">0 rachunków</div><div class="sub">Wymagają sprawdzenia</div></div>
+  </section>
+  <div class="toolbar"><h2>Lista rachunków</h2><div class="actions"><button class="secondary" id="exportBtn">Eksportuj kopię</button><button id="addBtn">＋ Dodaj rachunek</button></div></div>
+  <div class="filters">
+    <input id="search" placeholder="Szukaj dostawcy lub opisu…" aria-label="Szukaj">
+    <select id="filter"><option value="all">Wszystkie statusy</option><option value="unpaid">Nieopłacone</option><option value="paid">Opłacone</option><option value="late">Po terminie</option></select>
+    <select id="categoryFilter"><option value="all">Wszystkie rodzaje</option><option>Prąd</option><option>Gaz</option><option>Woda</option><option>Ogrzewanie</option><option>Internet</option><option>Czynsz</option><option>Inne</option></select>
+  </div>
+  <div class="table-wrap"><table><thead><tr><th>Rachunek</th><th>Kwota</th><th>Termin</th><th>Status</th><th>Akcje</th></tr></thead><tbody id="billRows"></tbody></table><div class="empty" id="empty">Nie ma jeszcze rachunków. Dodaj pierwszy dokument.</div></div>
+  <section class="card" style="margin-top:16px">
+    <div class="toolbar" style="margin:0 0 10px"><h2>Archiwum folderów</h2><button class="secondary" id="chooseFolderBtn">Wybierz folder telefonu</button></div>
+    <p class="info" id="folderStatus">Nie wybrano jeszcze folderu docelowego. Docelowa struktura: Rachunki / Rok / Miesiąc / Rodzaj rachunku.</p>
+    <div style="margin-top:14px;display:grid;grid-template-columns:repeat(auto-fit,minmax(145px,1fr));gap:9px">
+      <div class="notice">📁 2026<br><span class="sub">01 – Styczeń … 12 – Grudzień</span></div>
+      <div class="notice">📁 Prąd · Gaz · Woda<br><span class="sub">Osobne podfoldery w każdym miesiącu</span></div>
+      <div class="notice">📄 Pliki PDF<br><span class="sub">RRRR-MM-DD_Dostawca_Kwota_NrFaktury.pdf</span></div>
+    </div>
+    <p class="info" style="margin-top:12px">W przeglądarce wybór i zapis do folderu zależą od obsługi tej funkcji. W wersji Android wykorzystamy systemowy wybór folderu (SAF).</p>
+  </section>
+  <section class="below">
+    <div class="card"><h3 class="section-title">Poczta WP</h3><p class="info">Pobieranie wiadomości będzie uruchamiane wyłącznie ręcznie. Aplikacja nie będzie sprawdzać poczty w tle.</p><div style="margin-top:14px"><button id="syncBtn">↻ Synchronizuj teraz</button></div><div class="sync-state"><span class="dot"></span><span id="syncStatus">Nie wykonano jeszcze synchronizacji</span></div></div>
+    <div class="card"><h3 class="section-title">Archiwum i kopia danych</h3><p class="info">W tej wersji demonstracyjnej rachunki są zapisywane w pamięci przeglądarki. Eksportuj kopię JSON, aby zachować dane lub przenieść je na inne urządzenie.</p><div style="margin-top:14px"><button class="outline" id="importBtn">Importuj kopię danych</button><input type="file" id="importFile" accept=".json,application/json" hidden></div></div>
+  </section>
+  <div class="notice" style="margin-top:14px">To jest prototyp HTML. Dane rachunków są zapisywane lokalnie w przeglądarce. Fizyczny zapis załączników PDF do wybranego folderu oraz synchronizacja z Pocztą WP wymagają kolejnego etapu. Do rzeczywistego IMAP potrzebny będzie bezpieczny moduł Android lub pośrednik — sama strona HTML nie powinna przechowywać hasła do skrzynki.</div>
+</main>
+<footer>Rachunki · wersja demonstracyjna · bez synchronizacji w tle</footer>
+
+<dialog id="billDialog"><form method="dialog" class="modal" id="billForm">
+  <h3 id="dialogTitle">Dodaj rachunek</h3>
+  <div class="form-grid">
+    <div class="field"><label for="category">Rodzaj opłaty</label><select id="category"><option>Prąd</option><option>Gaz</option><option>Woda</option><option>Ogrzewanie</option><option>Internet</option><option>Czynsz</option><option>Inne</option></select></div>
+    <div class="field"><label for="amount">Kwota (zł)</label><input id="amount" type="number" min="0" step="0.01" required placeholder="np. 245,50"></div>
+    <div class="field full"><label for="provider">Dostawca / wystawca</label><input id="provider" required placeholder="np. PGE, PGNiG, wodociągi"></div>
+    <div class="field"><label for="due">Termin płatności</label><input id="due" type="date" required></div>
+    <div class="field"><label for="archiveDate">Data faktury (do archiwizacji)</label><input id="archiveDate" type="date" required></div>
+    <div class="field"><label for="invoice">Numer faktury (opcjonalnie)</label><input id="invoice" placeholder="Numer dokumentu"></div>
+    <div class="field full"><label for="note">Notatka (opcjonalnie)</label><input id="note" placeholder="Dodatkowe informacje"></div>
+    <div class="field full"><label for="pdf">Załącz dokument PDF</label><input id="pdf" type="file" accept="application/pdf"></div>
+  </div>
+  <div class="modal-actions"><button type="button" class="outline" id="cancelBtn">Anuluj</button><button type="submit">Zapisz rachunek</button></div>
+</form></dialog>
+
+<script src="js/app.js" defer></script>
+</body></html>
