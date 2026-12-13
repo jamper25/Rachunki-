@@ -1,1 +1,14 @@
 
+{
+  "name": "Rachunki",
+  "short_name": "Rachunki",
+  "description": "Prywatny rejestr rachunków i płatności",
+  "lang": "pl",
+  "start_url": "./index.html",
+  "scope": "./",
+  "display": "standalone",
+  "orientation": "portrait",
+  "background_color": "#101827",
+  "theme_color": "#101827"
+}
+
